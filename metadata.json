@@ -1,0 +1,6 @@
+{
+  "name": "Wave Lord's Worlds",
+  "description": "The Living Book — an interactive 60 FPS ASCII art anthology following Kage across ten handcrafted worlds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
