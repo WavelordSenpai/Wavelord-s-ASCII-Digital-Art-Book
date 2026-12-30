@@ -274,5 +274,48 @@ export function addDefinedPerson3D(
         pb.setLastNormal(Math.cos(a) * 0.5, 0.85, Math.sin(a) * 0.5);
       }
     }
+  } else if (hat === 'samurai') {
+    // Unmistakable samurai kabuto helmet rim & golden crescent crest above head
+    for (let hx = -2; hx <= 2; hx++) {
+      pb.addHex(
+        x + hx * 0.11 * scale,
+        headY + headR * 0.65,
+        z + 0.04 * scale,
+        0x8c2a24,
+        0.13 * scale,
+        GLYPH_IDX.CARET,
+        birth + 0.22,
+        ANIM_KIND.STATIC,
+        0,
+        0,
+        1,
+        1.25
+      );
+      pb.setLastNormal(hx * 0.3, 0.8, 0.6);
+    }
+    // Golden twin kabuto horns ('\' and '/') on forehead
+    pb.addHex(x - 0.12 * scale, headY + headR * 1.25, z + 0.08 * scale, 0xffe48c, 0.135 * scale, GLYPH_IDX.BSLASH, birth + 0.24, ANIM_KIND.STATIC, 0, 0, 1, 1.38);
+    pb.addHex(x + 0.12 * scale, headY + headR * 1.25, z + 0.08 * scale, 0xffe48c, 0.135 * scale, GLYPH_IDX.SLASH, birth + 0.24, ANIM_KIND.STATIC, 0, 0, 1, 1.38);
+
+    // Tall castle spear held clearly in right hand
+    for (let s = 0; s < 10; s++) {
+      const sy = y + (0.28 + (s / 9) * 1.72) * scale;
+      const isTip = s >= 8;
+      pb.addHex(
+        shaftX,
+        sy,
+        z + 0.12 * scale,
+        isTip ? 0xfff3c4 : 0xd88836,
+        isTip ? 0.15 * scale : 0.12 * scale,
+        s === 9 ? GLYPH_IDX.CARET : GLYPH_IDX.BAR,
+        birth + 0.24 + s * 0.015,
+        ANIM_KIND.STATIC,
+        0,
+        0,
+        1,
+        isTip ? 1.44 : 1.22
+      );
+      pb.setLastNormal(0.35, 0.4, 0.85);
+    }
   }
 }

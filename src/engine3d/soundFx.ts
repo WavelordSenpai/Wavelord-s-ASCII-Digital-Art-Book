@@ -79,6 +79,11 @@ class SceneSoundEngine {
         this.tone(1174, 1568, 0.14, 'sine', 0.05, 0.06);
         this.tone(p * 0.75, p * 0.74, 0.42, 'sine', 0.04, 0.1);
         break;
+      case 3: // Castle Siege war drum thump + bronze iron clang
+        this.tone(128, 52, 0.32, 'triangle', 0.11);
+        this.tone(860, 620, 0.34, 'sawtooth', 0.032, 0.03);
+        this.tone(1290, 980, 0.28, 'sine', 0.05, 0.04);
+        break;
       case 11: // Observatory clockwork ticks
         this.tone(1120, 980, 0.06, 'triangle', 0.07);
         this.tone(1480, 1280, 0.05, 'sine', 0.05, 0.07);

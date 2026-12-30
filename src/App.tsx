@@ -6,8 +6,8 @@ export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<SceneEngine3D | null>(null);
 
-  const [sceneId, setSceneId] = useState<number>(2);
-  const [sceneTitle, setSceneTitle] = useState<string>('Scene 2 — Neo Kyoto Cyberpunk');
+  const [sceneId, setSceneId] = useState<number>(3);
+  const [sceneTitle, setSceneTitle] = useState<string>('Scene 3 — Castle Siege');
   const [bookPhase, setBookPhase] = useState<BookPhase>('opening');
   const [timeSec, setTimeSec] = useState(0);
   const [durationSec, setDurationSec] = useState(3.0);
@@ -40,7 +40,7 @@ export default function App() {
           },
           onContextLost: (lost) => setContextLost(lost),
         },
-        2
+        3
       );
       engineRef.current = engine;
     } catch (err) {
@@ -98,7 +98,7 @@ export default function App() {
           <span className="text-[#ffd97a] font-semibold truncate">
             {isClosed ? 'Closed Book · 波 Crest' : sceneTitle}
           </span>
-          {sceneId === 1 && !isClosed && (
+          {sceneId <= 2 && !isClosed && (
             <span className="text-[#84ccb8] shrink-0">[LOCKED]</span>
           )}
           <span className="hidden sm:inline text-[#9fb5dc] truncate">
@@ -147,6 +147,17 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[#d9c484]">
+            <button
+              type="button"
+              disabled={isTransitioning}
+              onClick={() => {
+                setPaused(false);
+                engineRef.current?.goToPrevScene();
+              }}
+              className="text-[#9fb5dc] hover:text-[#ffd97a] disabled:opacity-45 cursor-pointer"
+            >
+              [← PREV]
+            </button>
             <button
               type="button"
               disabled={isTransitioning}

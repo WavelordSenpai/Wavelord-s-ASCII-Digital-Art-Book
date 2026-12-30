@@ -13,6 +13,7 @@ import { type HaloSpec } from './pointCloud';
 import { createAsciiPointMaterial } from './shader';
 import { SolidBuilder } from './solidLayer';
 import { soundEngine } from './soundFx';
+import { buildCastleSiegeScene3 } from './worldCastleSiege3d';
 import { buildNeoKyotoScene2 } from './worldNeoKyoto3d';
 import { buildWaveTemple3D, type BuiltWorld3D } from './worldsTemple3d';
 
@@ -25,7 +26,7 @@ const CLOSE_DURATION = 1.0;
 const OPEN_DURATION = 1.0;
 
 const SCENE_CONFIG: Record<
-  1 | 2,
+  1 | 2 | 3,
   {
     title: string;
     duration: number;
@@ -68,9 +69,24 @@ const SCENE_CONFIG: Record<
     camPos: [2.2, 4.5, 10.9],
     camTarget: [0.0, 2.25, 0.0],
   },
+  3: {
+    title: 'Scene 3 — Castle Siege',
+    duration: 3.0,
+    stages: [
+      { at: 0.0, label: 'book() · Open Living Pages' },
+      { at: 0.22, label: 'hill() · Patina Stone Battlement' },
+      { at: 0.48, label: 'keep() · Fortress Keep & 炎 Crest' },
+      { at: 1.08, label: 'catapult() · Siege Engine & Boulder' },
+      { at: 1.35, label: 'defender() · Samurai Kabuto & Spear' },
+      { at: 1.65, label: 'volley() · Fire Arc & Rising Embers' },
+    ],
+    backdrop: [0x0b0308, 0x2f1014, 0x060204],
+    camPos: [2.1, 4.45, 11.2],
+    camTarget: [0.0, 2.25, 0.0],
+  },
 };
 
-function getStageLabel(chapterId: 1 | 2, t: number): string {
+function getStageLabel(chapterId: 1 | 2 | 3, t: number): string {
   const stages = SCENE_CONFIG[chapterId].stages;
   let label = stages[0].label;
   for (let i = 0; i < stages.length; i++) {
@@ -132,10 +148,10 @@ export class SceneEngine3D {
   private timerId = 0;
   private destroyed = false;
 
-  private chapterId: 1 | 2 = 2;
+  private chapterId: 1 | 2 | 3 = 3;
   private bookPhase: BookPhase = 'opening';
   private phaseElapsed = 0;
-  private queuedChapterId: 1 | 2 | null = null;
+  private queuedChapterId: 1 | 2 | 3 | null = null;
   private closeSoundPlayed = false;
   private openSoundPlayed = false;
 
@@ -161,7 +177,7 @@ export class SceneEngine3D {
   private fps = 60;
   private lastDialogueLen = -1;
 
-  constructor(mount: HTMLElement, callbacks: EngineCallbacks, initialScene: 1 | 2 = 2) {
+  constructor(mount: HTMLElement, callbacks: EngineCallbacks, initialScene: 1 | 2 | 3 = 3) {
     this.mount = mount;
     this.callbacks = callbacks;
     this.chapterId = initialScene;
@@ -408,7 +424,7 @@ export class SceneEngine3D {
     this.emitPhase();
   }
 
-  public openBook(targetScene?: 1 | 2): void {
+  public openBook(targetScene?: 1 | 2 | 3): void {
     const nextId = targetScene ?? this.chapterId;
     if (this.bookPhase === 'open' && nextId === this.chapterId) {
       this.replay();
@@ -443,8 +459,13 @@ export class SceneEngine3D {
   }
 
   public goToNextScene(): void {
-    const nextId: 1 | 2 = this.chapterId === 1 ? 2 : 1;
+    const nextId: 1 | 2 | 3 = this.chapterId === 1 ? 2 : this.chapterId === 2 ? 3 : 1;
     this.openBook(nextId);
+  }
+
+  public goToPrevScene(): void {
+    const prevId: 1 | 2 | 3 = this.chapterId === 1 ? 3 : this.chapterId === 2 ? 1 : 2;
+    this.openBook(prevId);
   }
 
   public replay(): void {
@@ -470,7 +491,7 @@ export class SceneEngine3D {
     }
   }
 
-  private setCameraGoalForChapter(id: 1 | 2): void {
+  private setCameraGoalForChapter(id: 1 | 2 | 3): void {
     const cfg = SCENE_CONFIG[id];
     _camGoalPos.set(...cfg.camPos);
     _camGoalTarget.set(...cfg.camTarget);
@@ -508,9 +529,13 @@ export class SceneEngine3D {
     this.activeHalos = [];
   }
 
-  private mountScene(id: 1 | 2): void {
+  private mountScene(id: 1 | 2 | 3): void {
     const world: BuiltWorld3D =
-      id === 1 ? buildWaveTemple3D(this.shadowTex) : buildNeoKyotoScene2(this.shadowTex);
+      id === 1
+        ? buildWaveTemple3D(this.shadowTex)
+        : id === 2
+        ? buildNeoKyotoScene2(this.shadowTex)
+        : buildCastleSiegeScene3(this.shadowTex);
     this.clearActiveGroup();
 
     this.activeSolid = world.sb;
